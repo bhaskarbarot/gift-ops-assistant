@@ -131,8 +131,15 @@ Each number and code in an answer (such as `P1` or `HVAC-Critical`) must appear 
 - **Work orders outside the SOPs** use the operator's own words as the description, with P3 unless they state a priority.
 - **"This week"** means 7 to 13 December 2026, the period the data covers.
 
+## Results
+
+In GitHub Codespaces (CPU only), the 10 sample queries took 7 to 56 seconds each. All 10 contained the expected facts: 9 answers passed the checks first time and 1 was repaired. See [transcript.md](transcript.md).
+
+The first run also gave 10 correct replies, but 7 were fallbacks. The model writes special Unicode spaces and hyphens, and the number check rejected them. Converting them to plain characters fixed it.
+
 ## Known limitations
 
+- Wording can still mislead. In query 7 the model says the incident "triggered a P3 work order". The SOP calls for one, but none was created. The false-claim check looks for words such as "created" and "raised", and missed this.
 - The number check proves that a value came from a tool, not that it is attached to the right thing. Numbers written as words ("four hours") are not checked, and neither are statements without numbers.
 - Work-order intent uses English patterns. Unusual wording may be refused, and the operator has to rephrase.
 - Dates such as `09/12/2026` in a question are left to the model to interpret.
