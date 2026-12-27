@@ -88,6 +88,7 @@ The model never sees raw rows. A tool reads the 168 hourly values and returns on
 | Failure | Response |
 | --- | --- |
 | Tool call typed as text, or Python-style quotes | Parsed anyway |
+| Special spaces and hyphens that look normal | Converted to plain characters before any check |
 | Broken JSON | The model is told and tries again |
 | Unknown tool | Error with the closest real name |
 | Wrong or missing arguments | Error naming the field; plain names such as "Tower 2" are accepted |

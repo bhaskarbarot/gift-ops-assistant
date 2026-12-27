@@ -1,6 +1,6 @@
 import pytest
 
-from app.guards import false_claims, ungrounded, wants_work_order
+from app.guards import false_claims, plain, ungrounded, wants_work_order
 from app.llm import extract_calls
 
 TOOLS = ["get_building", "query_readings"]
@@ -36,6 +36,15 @@ def test_work_order_intent(message, last, expected):
 def test_ungrounded_numbers(answer, bad):
     evidence = "peak 11.2 °C at 12 Dec 2026 16:00. SOP-H02 calls for P1. average 1103.7 kWh"
     assert ungrounded(answer, evidence) == bad
+
+
+def test_special_spaces_and_hyphens_do_not_cause_rejections():
+    evidence = "Tower 2 (GIFT-T2) total 60.13 kl on 11 Dec 2026. SOP-H02, HVAC-Critical. average 1103.7 kWh"
+    answer = ("Tower\u202f2 (GIFT\u2011T2) used 60.13\u202fkl on 11\u202fDecember\u202f2026. "
+              "SOP\u2011H02, HVAC\u2011Critical, 1\u202f103.7 kWh.")
+    assert ungrounded(answer, evidence)  # the bug seen with the real model
+    assert ungrounded(plain(answer), evidence) == []
+    assert ungrounded(plain("Tower\u202f2 used 61.5\u202fkl"), evidence) == ["61.5"]
 
 
 def test_false_claims():

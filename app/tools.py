@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from . import rules
 from .data import IST, METRICS, OpsData, fmt
-from .guards import asked_about_work_order, wants_work_order
+from .guards import asked_about_work_order, plain, wants_work_order
 from .sops import SopIndex
 from .store import Store
 
@@ -139,7 +139,7 @@ class Toolbox:
             return ToolResult(False, f"The arguments for {name} must be a JSON object.",
                               f"Expected fields: {', '.join(model.model_fields)}.")
         # Small models write null, "" or "null" for "not given".
-        arguments = {k: v for k, v in arguments.items()
+        arguments = {k: plain(v) if isinstance(v, str) else v for k, v in arguments.items()
                      if v is not None and str(v).strip().lower() not in ("", "null", "none")}
         try:
             return func(model.model_validate(arguments), ctx)

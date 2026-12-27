@@ -38,6 +38,13 @@ def test_invented_number_is_repaired(ask, llm):
     assert "14.9" in llm.requests[-1]["messages"][-1]["content"]
 
 
+def test_special_characters_from_the_model_are_accepted(ask):
+    check = call("check_sop_rules", building="GIFT\u2011D1", metric="chw_supply_temp_c", start_date="2026\u201112\u201112")
+    out = ask("Was the data centre chilled water OK?", check,
+              say("Data Centre\u202f1 peaked at 11.2\u202f°C on 12\u202fDecember."))
+    assert out["grounding"] == "verified" and out["answer"] == "Data Centre 1 peaked at 11.2 °C on 12 December."
+
+
 def test_stubborn_invention_falls_back_to_tool_output(ask):
     out = ask("Was the data centre chilled water OK?", CHECK, say("It hit 14.9 °C."), say("It hit 15.1 °C."))
     assert out["grounding"] == "fallback" and "peak 11.2 °C" in out["answer"] and "15.1" not in out["answer"]

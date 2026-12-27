@@ -1,6 +1,19 @@
 """Checks that do not trust the model: work-order intent, grounded numbers, false claims."""
 import re
 
+# --- typography --------------------------------------------------------------------
+# Models write "Tower\u202f1" (narrow space) and "GIFT\u2011T2" (special hyphen). They look normal
+# but do not match plain text, which made the checks below reject correct answers.
+_PLAIN = {ord(c): " " for c in "\u00a0\u2007\u2009\u200a\u202f"} | {ord(c): "-" for c in "\u2010\u2011\u2012\u2013\u2212"}
+_PLAIN |= {ord(c): None for c in "\u200b\u2060\ufeff"} | {ord(c): "'" for c in "\u2018\u2019"}
+_SPACED_THOUSANDS = re.compile(r"(?<=\d)[\u00a0\u2009\u202f](?=\d{3}(?!\d))")
+
+
+def plain(text: str) -> str:
+    """Replaces special spaces, hyphens and quotes with the ordinary ones."""
+    return _SPACED_THOUSANDS.sub("", text).translate(_PLAIN)
+
+
 # --- did the user ask for a work order? ------------------------------------------
 _THING = r"(?:work[- ]?orders?|tickets?|WOs?\b|jobs?\b)"
 # "open" needs an article, so that "list open work orders" is not a request to create one.
