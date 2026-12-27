@@ -1,0 +1,52 @@
+name: gift-ops-assistant
+
+services:
+  # The model server. Not published to the host, so it cannot clash with an Ollama you already run.
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.26}
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # Runs once: downloads the model only if the volume does not have it, so later starts work offline.
+  model-pull:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.26}
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      MODEL: ${MODEL:-granite4.1:3b}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ['ollama show "$$MODEL" >/dev/null 2>&1 || ollama pull "$$MODEL"']
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      MODEL: ${MODEL:-granite4.1:3b}
+      MODEL_THINK: ${MODEL_THINK:-}
+      NUM_CTX: ${NUM_CTX:-8192}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ops-data:/var/lib/ops
+    depends_on:
+      model-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  ollama-models:
+  ops-data:
