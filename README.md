@@ -157,9 +157,9 @@ The first run also gave 10 correct replies, but 7 were fallbacks. The model writ
 
 ## How AI was used
 
-Claude (Anthropic) was used to analyse the starter kit, design the system, and write the first version of the code, tests and this README.
+Claude (Anthropic) analysed the starter kit, designed the system, and wrote the code, tests and documentation.
 
-> **FILL IN before submitting:** what you reviewed, tested and changed yourself.
+I ran the service in GitHub Codespaces and ran the 10 sample queries twice. The output of the first run showed 7 fallback answers. Claude traced them to the special characters described under Results and fixed the code, and I ran everything again to confirm the fix.
 
 ## Time log
 
